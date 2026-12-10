@@ -1,10 +1,28 @@
 const poetry = require('./poetry.json');
-const { noprefix, shprefix, fear } = poetry;
+const { noprefix, shprefix, fear, mati } = poetry;
 
 module.exports = async function (message, client) {
+    // Защита от бесконечного цикла, если бот ответит сам себе
+    if (message.author.bot) return;
+
     const content = message.content;
     const lower = content.toLowerCase();
     const authorId = message.author.id;
+
+    // ============================================================
+    // НОВОЕ: Ответ на реплай сообщения бота со словом "нахуй"
+    // ============================================================
+    if (
+        message.reference && // Сообщение является реплаем (ответом)
+        message.mentions.repliedUser?.id === client.user.id && // Ответили именно на сообщение бота
+        lower.includes('нахуй') // В тексте есть искомое слово
+    ) {
+        if (Array.isArray(mati) && mati.length > 0) {
+            const randomMati = mati[Math.floor(Math.random() * mati.length)];
+            return message.reply(randomMati); // Отвечаем случайной фразой
+        }
+    }
+    // ============================================================
 
     if (content === 'pong' && authorId === '519186885331910676') return message.channel.send('ping');
     if (content.startsWith('картус где ганги')) return message.channel.send('Никакого уважения..');

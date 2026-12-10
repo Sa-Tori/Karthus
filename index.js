@@ -3,6 +3,15 @@ require('dotenv').config();
 const { Client, GatewayIntentBits, Partials } = require('discord.js');
 const axios = require('axios');
 
+// Защита от падения бота из-за необработанных промисов или ошибок
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('⚠️ [Unhandled Rejection] Необработанная ошибка промиса:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+    console.error('⚠️ [Uncaught Exception] Критическая ошибка:', err);
+});
+
 // ─── Подключаем наш новый логгер ─────────────────────────────────────
 const { logError } = require('./utils/logger');
 
@@ -33,7 +42,7 @@ async function sendMessageToChannel(client, channelId, messageText) {
 
 // ─── Подключение Karthus ─────────────────────────────────────────────
 const karthus = new Client({
-    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildPresences]
+    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildPresences, GatewayIntentBits.GuildMessageReactions]
 });
 karthus.setMaxListeners(30);
 
